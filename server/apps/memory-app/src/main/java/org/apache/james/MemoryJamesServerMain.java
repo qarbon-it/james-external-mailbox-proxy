@@ -27,9 +27,9 @@ import org.apache.james.jmap.api.identity.CustomIdentityDAO;
 import org.apache.james.jmap.memory.identity.MemoryCustomIdentityDAO;
 import org.apache.james.jmap.memory.pushsubscription.MemoryPushSubscriptionModule;
 import org.apache.james.jwt.JwtConfiguration;
+import org.apache.james.mailbox.restapi.RestApiProxyMailboxModule;
 import org.apache.james.modules.BlobExportMechanismModule;
 import org.apache.james.modules.BlobMemoryModule;
-import org.apache.james.modules.MailboxModule;
 import org.apache.james.modules.MailetProcessingModule;
 import org.apache.james.modules.RunArgumentsModule;
 import org.apache.james.modules.data.MemoryDataJmapModule;
@@ -38,7 +38,6 @@ import org.apache.james.modules.data.MemoryDelegationStoreModule;
 import org.apache.james.modules.data.MemoryDropListsModule;
 import org.apache.james.modules.data.MemoryUsersRepositoryModule;
 import org.apache.james.modules.eventstore.MemoryEventStoreModule;
-import org.apache.james.modules.mailbox.MemoryMailboxModule;
 import org.apache.james.modules.protocols.IMAPServerModule;
 import org.apache.james.modules.protocols.JMAPServerModule;
 import org.apache.james.modules.protocols.JmapEventBusModule;
@@ -131,12 +130,11 @@ public class MemoryJamesServerMain implements JamesServerMain {
         new BlobMemoryModule(),
         new DeletedMessageVaultModule(),
         new BlobExportMechanismModule(),
-        new MailboxModule(),
         new MemoryDataModule(),
         new MemoryEventStoreModule(),
-        new MemoryMailboxModule(),
         new MemoryMailQueueModule(),
-        new TaskManagerModule());
+        new TaskManagerModule(),
+        new RestApiProxyMailboxModule());
 
     public static final Module SMTP_ONLY_MODULE = Modules.combine(
         MemoryJamesServerMain.IN_MEMORY_SERVER_MODULE,
@@ -175,11 +173,11 @@ public class MemoryJamesServerMain implements JamesServerMain {
 
     public static GuiceJamesServer createServer(MemoryJamesConfiguration configuration) {
         return GuiceJamesServer.forConfiguration(configuration)
-            .combineWith(IN_MEMORY_SERVER_AGGREGATE_MODULE)
-            .combineWith(new UsersRepositoryModuleChooser(new MemoryUsersRepositoryModule())
-                .chooseModules(configuration.getUsersRepositoryImplementation()))
-            .combineWith(chooseJmapModule(configuration))
-            .combineWith(chooseDropListsModule(configuration));
+                .combineWith(IN_MEMORY_SERVER_AGGREGATE_MODULE)
+                .combineWith(new UsersRepositoryModuleChooser(new MemoryUsersRepositoryModule())
+                        .chooseModules(configuration.getUsersRepositoryImplementation()))
+                .combineWith(chooseJmapModule(configuration))
+                .combineWith(chooseDropListsModule(configuration));
     }
 
     private static Module chooseJmapModule(MemoryJamesConfiguration configuration) {

@@ -59,6 +59,8 @@
         <module>plugin/quota-search-opensearch</module>
         <module>plugin/quota-search-scanning</module>
 
+        <module>plugin/rest-api-proxy</module>
+
         <module>postgres</module>
 
         <module>scanning-search</module>
